@@ -129,6 +129,9 @@
 #define DFG_MSVC_VER_VC18_6    1951
 #define DFG_MSVC_VER_2026_6    DFG_MSVC_VER_VC18_6
 
+#define DFG_MSVC_VER_VC18_12   1952
+#define DFG_MSVC_VER_2026_12   DFG_MSVC_VER_VC18_12
+
 #if defined(_MSC_VER)
     #define DFG_MSVC_VER	_MSC_VER
 #else
