@@ -1,9 +1,11 @@
 cmake_minimum_required (VERSION 3.8) # 3.8 includes support for C++17 in CXX_STANDARD (https://cmake.org/cmake/help/latest/prop_tgt/CXX_STANDARD.html#prop_tgt:CXX_STANDARD)
 
-project (dfgTest)
+project (dfgTest LANGUAGES CXX)
 
-option(DFG_USE_ASAN "Enable ASAN" ON)
-option(DFG_USE_UBSAN "Enable UBSAN" ON)
+# Setting ASAN and UBSAN off by default due to random output loop of "AddressSanitizer:DEADLYSIGNAL" when run
+# on some platforms.
+option(DFG_USE_ASAN "Enable ASAN" OFF)
+option(DFG_USE_UBSAN "Enable UBSAN" OFF)
 
 # Example: line below can be used to set clang++ as compiler e.g. on Ubuntu
 # SET(CMAKE_CXX_COMPILER    "/usr/bin/clang++")
@@ -50,6 +52,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
 endif()
 
 if(MSVC)
+    set(DFG_USE_ASAN ON)
     set(DFG_USE_UBSAN OFF) # As of 2026-04 MSVC2026 didn't seem to have UBSAN
     if(MSVC_VERSION LESS_EQUAL 1929)
         message("    Disabling ASAN due to MSVC 2019 or earlier")
@@ -62,7 +65,7 @@ endif()
 #   cannot find -lubsan
 # So disabling on MinGW
 if(MINGW)
-    message("    Disabling ASAN due to MinGW")
+    #message("    Disabling ASAN due to MinGW")
     set(DFG_USE_ASAN OFF)
     set(DFG_USE_UBSAN OFF)
 endif()
