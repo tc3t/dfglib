@@ -28,7 +28,8 @@ include_directories ("${PROJECT_SOURCE_DIR}/"
 # Note: if changing the C++ standard requirement, see if also
 #       dfg/qt/qmakeTools/dfgQmakeUtil.pri
 #       and settings in .vcxproj-files need to be changed.
-set(CMAKE_CXX_STANDARD 17)          # Sets c++17 as minimum standard requirement
+set(CMAKE_CXX_STANDARD "17" CACHE STRING "C++ standard")
+set_property(CACHE CMAKE_CXX_STANDARD PROPERTY STRINGS 17 20 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON) # Prevents 'decaying' to earlier standard if requested standard is not available
 set(CMAKE_CXX_EXTENSIONS OFF)       # Prevents using e.g. -std=gnu++17 instead of -std=c++17
 if(MSVC)
@@ -79,6 +80,7 @@ if(DFG_USE_UBSAN)
     add_compile_options("-fsanitize=undefined")
 endif()
 
+message("    C++ standard is ${CMAKE_CXX_STANDARD}")
 
 SET(HEADERS
     stdafx.h
