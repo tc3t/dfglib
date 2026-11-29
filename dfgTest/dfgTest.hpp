@@ -198,6 +198,17 @@ namespace dfgtest
                 ostrm << ", Peak virtual memory usage " << ByteCountFormatter_metric(*optVmPeak);
             ostrm << ", ASAN (address sanitizer): " << getBuildTimeDetailStr<BuildTimeDetail_ASAN>();
 
+            // As of 2026-11 there was no known way to detect UBSAN through getBuildTimeDetailStr(),
+            // so using CMake macro for that.
+#if defined(DFGTEST_USING_UBSAN)
+            ostrm << ", UBSAN (undefined behavior sanitizer): ";
+    #if DFGTEST_USING_UBSAN != 0
+            ostrm << "enabled";
+    #else
+            ostrm << "disabled";
+    #endif
+#endif
+
             if (additionalPrinter)
                 additionalPrinter(ostrm);
             ostrm << "\n";
