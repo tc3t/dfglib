@@ -55,6 +55,7 @@ namespace dfg_mu
  		, m_stringBuffer()
 		, m_expr()
 		, m_iMaxStackSize(0)
+		, m_iNumResults(0)
 		, m_vRPN()
 		, m_bEnableOptimizer(true)
 	{
@@ -101,6 +102,7 @@ namespace dfg_mu
 		m_iStackPos = a_ByteCode.m_iStackPos;
 		m_vRPN = a_ByteCode.m_vRPN;
 		m_iMaxStackSize = a_ByteCode.m_iMaxStackSize;
+		m_iNumResults = a_ByteCode.m_iNumResults;
 		m_bEnableOptimizer = a_ByteCode.m_bEnableOptimizer;
 		
 		m_stringBuffer = a_ByteCode.m_stringBuffer;
@@ -154,7 +156,7 @@ namespace dfg_mu
 	}
 
 
-	void ParserByteCode::ConstantFolding(ECmdCode a_Oprt)
+	bool ParserByteCode::ConstantFolding(ECmdCode a_Oprt)
 	{
 		std::size_t sz = m_vRPN.size();
 		value_type& x = m_vRPN[sz - 2].Val.data2;
@@ -162,8 +164,8 @@ namespace dfg_mu
 
 		switch (a_Oprt)
 		{
-		case cmLAND: x = (int)x && (int)y; m_vRPN.pop_back(); break;
-		case cmLOR:  x = (int)x || (int)y; m_vRPN.pop_back(); break;
+		case cmLAND: x = (x != 0) && (y != 0); m_vRPN.pop_back(); break;
+		case cmLOR:  x = (x != 0) || (y != 0); m_vRPN.pop_back(); break;
 		case cmLT:   x = x < y;  m_vRPN.pop_back();  break;
 		case cmGT:   x = x > y;  m_vRPN.pop_back();  break;
 		case cmLE:   x = x <= y; m_vRPN.pop_back();  break;
@@ -174,8 +176,9 @@ namespace dfg_mu
 		case cmSUB:  x = x - y;  m_vRPN.pop_back();  break;
 		case cmMUL:  x = x * y;  m_vRPN.pop_back();  break;
 		case cmDIV:
+			// Leave a division by zero to the evaluation, so it gives inf or nan.
 			if (y == 0)
-				break;
+				return false;
 			x = x / y;
 			m_vRPN.pop_back();
 			break;
@@ -187,6 +190,8 @@ namespace dfg_mu
 		default:
 			break;
 		} // switch opcode
+
+		return true;
 	}
 
 
@@ -214,8 +219,7 @@ namespace dfg_mu
 			// two constant values.
 			if (sz >= 2 && m_vRPN[sz - 2].Cmd == cmVAL && m_vRPN[sz - 1].Cmd == cmVAL)
 			{
-				ConstantFolding(a_Oprt);
-				bOptimized = true;
+				bOptimized = ConstantFolding(a_Oprt);
 			}
 			else
 			{
@@ -489,6 +493,28 @@ namespace dfg_mu
 	}
 
 
+	/** \brief Add a string+vararg function entry to the parser bytecode.
+		\throw nothrow
+
+		Stores a function taking a string constant and a variable number of numeric
+		arguments. The argument count (a_iArgc) is the number of numeric arguments
+		only; the string is stored separately in the string buffer at index a_iIdx.
+	*/
+	void ParserByteCode::AddMultStrFun(generic_callable_type a_pFun, int a_iArgc, int a_iIdx)
+	{
+		m_iStackPos = m_iStackPos - a_iArgc + 1;
+
+		SToken tok;
+		tok.Cmd = cmFUNC_STR;
+		tok.Fun.argc = -a_iArgc;  // negative argc signals vararg (same convention as cmFUNC vararg)
+		tok.Fun.idx = a_iIdx;
+		tok.Fun.cb = a_pFun;
+		m_vRPN.push_back(tok);
+
+		m_iMaxStackSize = (std::max)(m_iMaxStackSize, (size_t)m_iStackPos);
+	}
+
+
 	/** \brief Add end marker to bytecode.
 
 		\throw nothrow
@@ -606,8 +632,10 @@ namespace dfg_mu
 				break;
 
 			case cmFUNC_STR:
-				dfg_mu::console() << _T("CALL STRFUNC\t");
-				dfg_mu::console() << _T("[ARG:") << std::dec << m_vRPN[i].Fun.argc << _T("]");
+				if (m_vRPN[i].Fun.argc < 0)
+					dfg_mu::console() << _T("CALL MULTSTRFUNC\t") << _T("[ARG:") << std::dec << -m_vRPN[i].Fun.argc << _T("]");
+				else
+					dfg_mu::console() << _T("CALL STRFUNC\t") << _T("[ARG:") << std::dec << m_vRPN[i].Fun.argc << _T("]");
 
 				{
 					int idx = m_vRPN[i].Fun.idx;

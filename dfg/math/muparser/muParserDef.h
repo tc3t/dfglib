@@ -171,8 +171,8 @@ namespace dfg_mu
 
 		// operators and functions
 		cmFUNC = 26,		///< Code for a generic function item
-		cmFUNC_STR,			///< Code for a function with a string parameter
-		cmFUNC_BULK,		///< Special callbacks for Bulk mode with an additional parameter for the bulk index 
+		cmFUNC_STR,			///< Code for a function with a string parameter; negative argc signals vararg (multstrfun_type)
+		cmFUNC_BULK,		///< Special callbacks for Bulk mode with an additional parameter for the bulk index
 		cmSTRING,			///< Code for a string token
 		cmOPRT_BIN,			///< user defined binary operator
 		cmOPRT_POSTFIX,		///< code for postfix operators
@@ -282,7 +282,7 @@ namespace dfg_mu
 		ecINTERNAL_ERROR = 39,			        ///< Internal error of any kind.
 		ecBYTECODE_IMPORT_EXPORT_DISABLED = 40,	///< Bytecode cannot be exported.
 
-		ecUNARY_PLUS_IN_FRONT_OF_FUNCTION = 41,	///< Unexpected binary operator found
+		ecUNARY_PLUS_IN_FRONT_OF_FUNCTION = 41,	///< Unary plus operator in front of a function
 		ecNESTING_LIMIT = 42,					///< Throw an exception if the expressions is exceeding the nesting limit
 
 		// The last two are special entries 
@@ -469,6 +469,9 @@ namespace dfg_mu
 	/** \brief Callback type with user data (not null) used for functions and a variable argument list. */
 	typedef value_type(*multfun_userdata_type)(void*, const value_type*, int);
 
+	/** \brief Callback type used for functions with a string constant and a variable number of numeric arguments. */
+	typedef value_type(*multstrfun_type)(const char_type*, const value_type*, int);
+
 	/** \brief Callback type used for functions taking a string as an argument. */
 	typedef value_type(*strfun_type1)(const char_type*);
 
@@ -515,8 +518,8 @@ namespace dfg_mu
 	static const int MaxLenIdentifier = 100;
 	static const int MaxNestingDepth = 1000;
 
-	static const string_type ParserVersion = string_type(_T("2.3.6 (Development)"));
-	static const string_type ParserVersionDate = string_type(_T("20260410"));
+	static const string_type ParserVersion = string_type(_T("2.4.0 (Development)"));
+	static const string_type ParserVersionDate = string_type(_T("20261110"));
 } // end of namespace
 
 #if defined(_UNICODE)

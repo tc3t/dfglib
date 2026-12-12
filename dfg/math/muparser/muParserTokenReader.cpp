@@ -630,7 +630,7 @@ namespace dfg_mu
 		// fix for #164: https://github.com/beltoforion/muparser/issues/164
 		if (m_lastTok.GetFuncAddr() == generic_callable_type{ (erased_fun_type)&MathImpl<value_type>::UnaryPlus, nullptr })
 		{
-			Error(ecUNARY_PLUS_IN_FRONT_OF_FUNCTION, m_iPos - (int)a_Tok.GetAsString().length(), a_Tok.GetAsString());
+			Error(ecUNARY_PLUS_IN_FRONT_OF_FUNCTION, m_iPos, strTok);
 		}
 
 		a_Tok.Set(item->second, strTok);
@@ -650,7 +650,6 @@ namespace dfg_mu
 	*/
 	bool ParserTokenReader::IsOprt(token_type& a_Tok)
 	{
-		const char_type* const szExpr = m_strFormula.c_str();
 		string_type strTok;
 
 		auto iEnd = ExtractOperatorToken(strTok, (std::size_t)m_iPos);
@@ -675,7 +674,7 @@ namespace dfg_mu
 		for (; it != m_pOprtDef->rend(); ++it)
 		{
 			const string_type& sID = it->first;
-			if (sID == string_type(szExpr + m_iPos, szExpr + m_iPos + sID.length()))
+			if (m_strFormula.compare((std::size_t)m_iPos, sID.length(), sID) == 0)
 			{
 				a_Tok.Set(it->second, strTok);
 

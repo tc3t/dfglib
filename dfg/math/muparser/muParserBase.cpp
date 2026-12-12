@@ -42,6 +42,7 @@
 #include <locale>
 #include <cassert>
 #include <cctype>
+#include <mutex>
 
 #ifdef MUP_USE_OPENMP
 
@@ -63,6 +64,10 @@ using namespace std;
 namespace dfg_mu
 {
 	std::locale ParserBase::s_locale = std::locale(std::locale::classic(), new change_dec_sep<char_type>('.'));
+
+	// s_locale is shared by all parser instances. Assigning it in one thread while
+	// another thread copies it can free the locale that is being copied.
+	static std::mutex s_localeMutex;
 
 	bool ParserBase::g_DbgDumpCmdCode = false;
 	bool ParserBase::g_DbgDumpStack = false;
@@ -206,6 +211,7 @@ namespace dfg_mu
 	*/
 	void ParserBase::SetDecSep(char_type cDecSep)
 	{
+		std::lock_guard<std::mutex> lock(s_localeMutex);
 		char_type cThousandsSep = std::use_facet< change_dec_sep<char_type> >(s_locale).thousands_sep();
 		s_locale = std::locale(std::locale("C"), new change_dec_sep<char_type>(cDecSep, cThousandsSep));
 	}
@@ -220,6 +226,7 @@ namespace dfg_mu
 	*/
 	void ParserBase::SetThousandsSep(char_type cThousandsSep)
 	{
+		std::lock_guard<std::mutex> lock(s_localeMutex);
 		char_type cDecSep = std::use_facet< change_dec_sep<char_type> >(s_locale).decimal_point();
 		s_locale = std::locale(std::locale("C"), new change_dec_sep<char_type>(cDecSep, cThousandsSep));
 	}
@@ -232,8 +239,23 @@ namespace dfg_mu
 	*/
 	void ParserBase::ResetLocale()
 	{
-		s_locale = std::locale(std::locale("C"), new change_dec_sep<char_type>('.'));
+		{
+			std::lock_guard<std::mutex> lock(s_localeMutex);
+			s_locale = std::locale(std::locale("C"), new change_dec_sep<char_type>('.'));
+		}
 		SetArgSep(',');
+	}
+
+	//---------------------------------------------------------------------------
+	/** \brief Return a copy of the locale shared by all parser instances.
+
+		Use this instead of reading s_locale directly, another thread may replace
+		it at any time by calling SetDecSep, SetThousandsSep or ResetLocale.
+	*/
+	std::locale ParserBase::GetLocale()
+	{
+		std::lock_guard<std::mutex> lock(s_localeMutex);
+		return s_locale;
 	}
 
 	//---------------------------------------------------------------------------
@@ -290,12 +312,26 @@ namespace dfg_mu
 //		if (m_pTokenReader->HasVarCreator())
 //			Error(ecBYTECODE_IMPORT_EXPORT_DISABLED);
 
-		m_vRPN = a_ByteCode;
-
 		// restore expression environment
 		string_type expr;
-		std::tie(expr, m_vStringBuf) = a_ByteCode.RestoreEnvironment();
+		stringbuf_type vStringBuf;
+		int nNumResults(0);
+		std::tie(expr, vStringBuf, nNumResults) = a_ByteCode.RestoreEnvironment();
+
+		// The results are read from the stack, so their number must fit into the stack
+		// size of the bytecode. This fails for bytecode that was not stored after a
+		// successful parse.
+		if (nNumResults < 1 || (std::size_t)nNumResults >= a_ByteCode.GetMaxStackSize())
+			Error(ecINTERNAL_ERROR);
+
+		m_vRPN = a_ByteCode;
+		m_vStringBuf = vStringBuf;
 		m_pTokenReader->SetFormula(expr);
+
+		// The stack buffer and the number of results are still those of the expression
+		// this parser evaluated last, take them from the restored bytecode.
+		m_vStackBuffer.resize(m_vRPN.GetMaxStackSize() * s_MaxNumOpenMPThreads);
+		m_nFinalResultIdx = nNumResults;
 
 		m_pParseFormula = &ParserBase::ParseCmdCode;
 	}
@@ -444,7 +480,7 @@ namespace dfg_mu
 	void ParserBase::SetExpr(const string_type& a_sExpr)
 	{
 		// Check locale compatibility
-		if (m_pTokenReader->GetArgSep() == std::use_facet<numpunct<char_type> >(s_locale).decimal_point())
+		if (m_pTokenReader->GetArgSep() == std::use_facet<numpunct<char_type> >(GetLocale()).decimal_point())
 			Error(ecLOCALE);
 
 		// Check maximum allowed expression length. An arbitrary value small enough so i can debug expressions sent to me
@@ -824,6 +860,43 @@ namespace dfg_mu
 	}
 
 	//---------------------------------------------------------------------------
+	/** \brief Execute a function that takes a string constant and a variable number of numeric arguments.
+		\param a_FunTok Function token.
+		\param a_vArg Argument tokens; numeric args first, string last.
+		\throw exception_type If the last token is not a string.
+	*/
+	ParserBase::token_type ParserBase::ApplyMultStrFunc(
+		const token_type& a_FunTok,
+		const std::vector<token_type>& a_vArg) const
+	{
+		if (a_vArg.back().GetCode() != cmSTRING)
+			Error(ecSTRING_EXPECTED, m_pTokenReader->GetPos(), a_FunTok.GetAsString());
+
+		token_type valTok;
+		generic_callable_type pFunc = a_FunTok.GetFuncAddr();
+		MUP_ASSERT(pFunc);
+
+		try
+		{
+			// Validate all numeric arguments
+			for (int i = 0; i < (int)a_vArg.size() - 1; ++i)
+				a_vArg[i].GetVal();
+			a_vArg.back().GetAsString();
+			valTok.SetVal(1);
+		}
+		catch (ParserError&)
+		{
+			Error(ecVAL_EXPECTED, m_pTokenReader->GetPos(), a_FunTok.GetAsString());
+		}
+
+		// multstrfun functions won't be optimized
+		m_vRPN.AddMultStrFun(pFunc, (int)a_vArg.size() - 1, a_vArg.back().GetIdx());
+
+		// Push dummy value representing the function result to the stack
+		return valTok;
+	}
+
+	//---------------------------------------------------------------------------
 	/** \brief Apply a function token.
 		\param iArgCount Number of Arguments actually gathered used only for multiarg functions.
 		\post The result is pushed to the value stack
@@ -863,7 +936,7 @@ namespace dfg_mu
 		if (funTok.GetCode() != cmOPRT_BIN && iArgCount < iArgRequired)
 			Error(ecTOO_FEW_PARAMS, m_pTokenReader->GetPos() - 1, funTok.GetAsString());
 
-		if (funTok.GetCode() == cmFUNC_STR && iArgCount > iArgRequired)
+		if (funTok.GetCode() == cmFUNC_STR && funTok.GetArgCount() >= 0 && iArgCount > iArgRequired)
 			Error(ecTOO_MANY_PARAMS, m_pTokenReader->GetPos() - 1, funTok.GetAsString());
 
 		// Collect the numeric function arguments from the value stack and store them
@@ -893,7 +966,18 @@ namespace dfg_mu
 			if (stArg.back().GetType() == tpSTR && funTok.GetType() != tpSTR)
 				Error(ecVAL_EXPECTED, m_pTokenReader->GetPos(), funTok.GetAsString());
 
-			ApplyStrFunc(funTok, stArg);
+			if (funTok.GetArgCount() == -1)
+			{
+				// Like multfun_type (e.g. sum()), a vararg string function needs at least one
+				// numeric argument. Zero would be encoded as argc == -0 == 0 in the bytecode and
+				// be mistaken for a fixed-arg string function.
+				if (iArgNumerical == 0)
+					Error(ecTOO_FEW_PARAMS, m_pTokenReader->GetPos(), funTok.GetAsString());
+
+				ApplyMultStrFunc(funTok, stArg);
+			}
+			else
+				ApplyStrFunc(funTok, stArg);
 			break;
 
 		case  cmFUNC_BULK:
@@ -1233,16 +1317,27 @@ namespace dfg_mu
 				}
 			}
 
-			// Next is treatment of string functions
+			// Next is treatment of string functions (fixed-arg and vararg).
+			// Negative argc signals vararg (multstrfun_type), same convention as cmFUNC vararg.
 			case  cmFUNC_STR:
 			{
-				sidx -= pTok->Fun.argc - 1;
-				MUP_ASSERT(sidx >= 0 && sidx < iStackMaxSize);
-
 				// The index of the string argument in the string table
 				int iIdxStack = pTok->Fun.idx;
 				if (iIdxStack < 0 || iIdxStack >= (int)m_vStringBuf.size())
 					Error(ecINTERNAL_ERROR, m_pTokenReader->GetPos());
+
+				if (pTok->Fun.argc < 0)
+				{
+					// vararg: argc stored as -N where N is the numeric argument count
+					int nArgs = -pTok->Fun.argc;
+					sidx -= nArgs - 1;
+					MUP_ASSERT(sidx >= 0 && sidx < iStackMaxSize);
+					stack[sidx] = pTok->Fun.cb.call_multstrfun(m_vStringBuf[iIdxStack].c_str(), &stack[sidx], nArgs);
+					continue;
+				}
+
+				sidx -= pTok->Fun.argc - 1;
+				MUP_ASSERT(sidx >= 0 && sidx < iStackMaxSize);
 
 				switch (pTok->Fun.argc)  // switch according to argument count
 				{
@@ -1394,6 +1489,7 @@ namespace dfg_mu
 					if (iArgCount > 1 && (stOpt.size() == 0 ||
 						(stOpt.top().GetCode() != cmFUNC &&
 							stOpt.top().GetCode() != cmFUNC_BULK &&
+							stOpt.top().GetCode() != cmFUNC_STR &&
 							stOpt.top().GetCode() != cmFUNC_STR)))
 						Error(ecUNEXPECTED_ARG, m_pTokenReader->GetPos());
 
@@ -1565,14 +1661,14 @@ namespace dfg_mu
 
 			if (m_vRPN.GetSize() == 2)
 			{
-				m_vRPN.StoreEnvironment(m_pTokenReader->GetExpr(), m_vStringBuf);
+				m_vRPN.StoreEnvironment(m_pTokenReader->GetExpr(), m_vStringBuf, m_nFinalResultIdx);
 				m_pParseFormula = &ParserBase::ParseCmdCodeShort;
 				m_vStackBuffer[1] = (this->*m_pParseFormula)();
 				return m_vStackBuffer[1];
 			}
 			else
 			{
-				m_vRPN.StoreEnvironment(m_pTokenReader->GetExpr(), m_vStringBuf);
+				m_vRPN.StoreEnvironment(m_pTokenReader->GetExpr(), m_vStringBuf, m_nFinalResultIdx);
 				m_pParseFormula = &ParserBase::ParseCmdCode;
 				return (this->*m_pParseFormula)();
 			}
@@ -1864,7 +1960,9 @@ namespace dfg_mu
 	*/
 	value_type* ParserBase::Eval(int& nStackSize) const
 	{
-		if (m_vRPN.GetSize() > 0)
+		// A failed parse can leave incomplete bytecode in m_vRPN. Only reuse
+		// the bytecode once ParseString() has completed successfully.
+		if (m_pParseFormula != &ParserBase::ParseString)
 		{
 			ParseCmdCode();
 		}
