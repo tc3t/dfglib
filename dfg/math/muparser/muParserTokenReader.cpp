@@ -902,6 +902,9 @@ namespace dfg_mu
 		if (m_pFactory)
 		{
 			value_type* fVar = m_pFactory(strTok.c_str(), m_pFactoryData);
+			if (fVar == nullptr)
+				Error(ecINVALID_VAR_PTR, m_iPos, strTok);
+
 			a_Tok.SetVar(fVar, strTok);
 
 			// Do not use m_pParser->DefineVar( strTok, fVar );
@@ -922,7 +925,7 @@ namespace dfg_mu
 		m_iPos = iEnd;
 
 		// Call the variable factory in order to let it define a new parser variable
-		m_iSynFlags = noVAL | noVAR | noFUN | noBO | noPOSTOP | noINFIXOP | noSTR;
+		m_iSynFlags = noVAL | noVAR | noFUN | noBO | noINFIXOP | noSTR;
 		return true;
 	}
 
