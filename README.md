@@ -102,7 +102,7 @@ Usage types:
 * t: Used in test code without (external) include dependency (i.e. the needed code comes with dfglib).
 * ti: Used in test code with include dependency.
 
-## Build status of general unit tests (dfgTest) (as of 2025-12-14 commit [69525298](https://github.com/tc3t/dfglib/tree/695252987883854eb74cab07a153a66e84bf2b99))
+## Build status of general unit tests (dfgTest) (as of 2026-12-23 commit [f89dd99b](https://github.com/tc3t/dfglib/tree/f89dd99b0ce67eb318eaf4a41119ab18cbccb2f7))
 
 <!-- [![Build status](https://ci.appveyor.com/api/projects/status/89v23h19mvv9k5u3/branch/master?svg=true)](https://ci.appveyor.com/project/tc3t/dfglib/branch/master) -->
 
@@ -111,21 +111,23 @@ Usage types:
  -->
 Compiler | Standard library | C++ standard [1] | Platform | Boost | Tests (passed/all) | Comment
 ---|---|---|---|---|---|---
-Clang 10.0.0 | libstdc++ 9 | C++17 | x86-64 | 1.71.0 | 100 % (342/342) | Ubuntu 64-bit 20.04, WSL
-Clang 14.0.0 | libstdc++ 11 | C++17 | x86-64 | 1.74.0 | 100 % (342/342) | Ubuntu 64-bit 22.04, WSL
-Clang 14.0.0 | libc++ 14000 | C++17 | x86-64 | 1.74.0 | 100 % (342/342) | Ubuntu 64-bit 22.04, WSL
-Clang 18.1.3 | libc++ 180100 | C++20 | x86-64 | 1.83.0 | 100 % (342/342) | Ubuntu 64-bit 24.04, WSL
-clang-cl (Clang 20.1.8, MSVC2026.0) | MSVC | C++17 | x86-64 | 1.70.0 | 100 % (349/349) | If building with Clang < 13, see [2]
-GCC 9.4.0 | libstdc++ 9 | C++17 | x86-64 | 1.71.0 | 100 % (342/342) | Ubuntu 64-bit 20.04, WSL
-GCC 11.4.0 | libstdc++ 11 | C++17 | x86-64 | 1.74.0 | 100 % (342/342) | Ubuntu 64-bit 22.04, WSL
-GCC 13.3.0 | libstdc++ 13 | C++17 | x86-64 | 1.83.0 | 100 % (342/342) | Ubuntu 64-bit 24.04, WSL
-GCC 13.3.0 | libstdc++ 13 | C++20 | x86-64 | 1.83.0 | 100 % (342/342) | Ubuntu 64-bit 24.04, WSL
-MinGW 11.2.0 | libstdc++ 11 | C++17 | x86-64 | 1.70.0 | 100 % (349/349) | 
-VC2017.9 | MSVC | C++17 | x86-64 | 1.70.0 | 99 % (348/349) | Numerical precision related failure in dfgNumeric.transform
-VC2019.11 | MSVC | C++17 | x86-64 | 1.70.0 | 100 % (349/349) | std:c++17 with Conformance mode
-VC2022.14 | MSVC | C++20 | x86 | 1.70.0 | 100 % (349/349) | std:c++20 with Conformance mode
-VC2022.14 | MSVC | C++20 | x86-64 | 1.70.0 | 100 % (349/349) | std:c++20 with Conformance mode
-VC2026.0 | MSVC | C++23 | x86-64 | 1.70.0 | 100 % (349/349) | std:c++23 with Conformance mode
+Clang 10.0.0 | libstdc++ 9 | C++17 | x86-64 | 1.71.0 | 100 % (345/345) | Ubuntu 64-bit 20.04, WSL
+Clang 14.0.0 | libstdc++ 11 | C++17 | x86-64 | 1.74.0 | 100 % (345/345) | Ubuntu 64-bit 22.04, WSL
+Clang 18.1.3 | libstdc++ 13 | C++20 | x86-64 | 1.83.0 | 100 % (345/345) | Ubuntu 64-bit 24.04, WSL
+Clang 18.1.3 | libc++ 180100 | C++20 | x86-64 | 1.83.0 | 100 % (345/345) | Ubuntu 64-bit 24.04, WSL
+Clang 21.1.8 | libstdc++ 15 | C++23 | x86-64 | 1.90.0 | 100 % (345/345) | Ubuntu 64-bit 26.04, WSL
+clang-cl (Clang 22.1.3, MSVC2026.12) | MSVC | C++17 | x86-64 | 1.70.0 | 100 % (352/352) | If building with Clang < 13, see [2]
+GCC 9.4.0 | libstdc++ 9 | C++17 | x86-64 | 1.71.0 | 100 % (345/345) | Ubuntu 64-bit 20.04, WSL
+GCC 11.4.0 | libstdc++ 11 | C++17 | x86-64 | 1.74.0 | 100 % (345/345) | Ubuntu 64-bit 22.04, WSL
+GCC 13.3.0 | libstdc++ 13 | C++17 | x86-64 | 1.83.0 | 100 % (345/345) | Ubuntu 64-bit 24.04, WSL
+GCC 13.3.0 | libstdc++ 13 | C++20 | x86-64 | 1.83.0 | 100 % (345/345) | Ubuntu 64-bit 24.04, WSL
+GCC 15.2.0 | libstdc++ 15 | C++23 | x86-64 | 1.90.0 | 100 % (345/345) | Ubuntu 64-bit 26.04, WSL
+MinGW 11.2.0 | libstdc++ 11 | C++17 | x86-64 | 1.70.0 | 100 % (352/352) | 
+VC2017.9 | MSVC | C++17 | x86-64 | 1.70.0 | 99 % (351/352) | Numerical precision related failure in dfgNumeric.transform
+VC2019.11 | MSVC | C++17 | x86-64 | 1.70.0 | 100 % (352/352) | std:c++17 with Conformance mode
+VC2022.14 | MSVC | C++20 | x86 | 1.70.0 | 100 % (352/352) | std:c++20 with Conformance mode
+VC2022.14 | MSVC | C++20 | x86-64 | 1.70.0 | 100 % (352/352) | std:c++20 with Conformance mode
+VC2026.12 | MSVC | C++23 | x86-64 | 1.70.0 | 100 % (352/352) | std:c++23 with Conformance mode
 
 [1] As reported by *__cplusplus* macro  or equivalent.<br>
 [2] If building with Clang < 13, need manual definition of wmemchr to build; for details, see notes in commit message [c29dbe37](https://github.com/tc3t/dfglib/commit/c29dbe379615d65af663c95b659b68ea57ea9ca9). According to related [MSVC bug ticket](https://developercommunity.visualstudio.com/t/undefined-symbol-wmemchr-in-1660-preview-60-using/1024640#TPIN-N1570352), the "issue belongs to clang and it was fixed in Clang 13"
