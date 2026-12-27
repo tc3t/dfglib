@@ -135,26 +135,22 @@ VC2026.12 | MSVC | C++23 | x86-64 | 1.70.0 | 100 % (352/352) | std:c++23 with Co
 <br>
 <br>
 
-## Build status of Qt unit tests (dfgTestQt) (as of 2025-12-14 commit [69525298](https://github.com/tc3t/dfglib/tree/695252987883854eb74cab07a153a66e84bf2b99))
+## Build status of Qt unit tests (dfgTestQt) (as of 2026-12-27 commit [831db23d](https://github.com/tc3t/dfglib/tree/831db23d8a2d8da9c0408ffa33add88fd43f2c0a))
 
 <!-- Table generated from buildStatus_dfgTestQt.csv excluding commit and date columns
      with csv2md (https://www.npmjs.com/package/csv2md)
  -->
 
-
 Status | Compiler | Standard library | C++ standard [1] | Qt | Platform | Boost | Tests (passed/all) | Comment
----|---|---|---|---|---|---|---|---
-:white_check_mark: | Clang 14.0.0 | libstdc++ 11 | C++17 | 6.2.4 | x86-64 | 1.74.0 | 100 % (63/63) | Ubuntu 64-bit 22.04
-:red_circle: | Clang 14.0.0 | libc++ 14000 | C++17 | 6.2.4 | x86-64 | 1.74.0 | N/A | Ubuntu 64-bit 22.04. Causes linker errors from QMetaType. For details, see error messages in a [separate file](misc/dfgTestQt_Clang14_libc++_Qt_624_linker_errors.txt)
-:white_check_mark: | clang-cl (Clang 19.1.5, MSVC2022.5) | MSVC | C++17 | 6.4.1 | x86-64 | 1.70.0 | 100 % (65/65) | 
-:white_check_mark: | GCC 9.4.0 | libstdc++ 9 | C++17 | 5.12.8 | x86-64 | 1.71.0 | 100 % (64/64) | Ubuntu 64-bit 20.04, WSL
-:white_check_mark: | GCC 11.4.0 | libstdc++ 11 | C++17 | 6.2.4 | x86-64 | 1.74.0 | 100 % (64/64) | Ubuntu 64-bit 22.04, VM
-:white_check_mark: | GCC 13.3.0 | libstdc++ 13 | C++17 | 6.4.2 | x86-64 | 1.18.3 | 100 % (65/65) | Ubuntu 64-bit 24.04, WSL
-:white_check_mark: | MinGW 11.2.0 | libstdc++ 11 | C++17 | 6.4.1 | x86-64 | 1.70.0 | 100 % (64/64) | 
-:white_check_mark: | VC2019.11 | MSVC | C++17 | 5.15.2 | x86-64 | 1.70.0 | 100 % (65/65) | 
-:white_check_mark: | VC2022.14 | MSVC | C++17 | 6.4.1 | x86-64 | 1.70.0 | 100 % (65/65) | 
-:white_check_mark: | VC2022.14 | MSVC | C++20 | 6.4.1 | x86-64 | 1.70.0 | 100 % (65/65) | 
-:white_check_mark: | VC2022.14 | MSVC | C++20 | 6.9.1 | x86-64 | 1.70.0 | 100 % (65/65) | 
+|---|---|---|---|---|---|---|---|---
+:white_check_mark: | clang-cl (Clang 19.1.5, MSVC2022.5) | MSVC | C++17 | 6.4.1 | x86-64 | 1.70.0 | 100 % (69/69) | 
+:white_check_mark: | GCC 9.4.0 | libstdc++ 9 | C++17 | 5.12.8 | x86-64 | 1.71.0 | 100 % (67/69) | Ubuntu 64-bit 20.04, VM. Two tests skipped.
+:white_check_mark: | GCC 11.4.0 | libstdc++ 11 | C++17 | 6.2.4 | x86-64 | 1.74.0 | 99 % (68/69) | Ubuntu 64-bit 22.04, VM. One test skipped.
+:white_check_mark: | GCC 13.3.0 | libstdc++ 13 | C++17 | 6.4.2 | x86-64 | 1.83.0 | 99 % (68/69) | Ubuntu 64-bit 24.04, VM. One test skipped
+:white_check_mark: | MinGW 11.2.0 | libstdc++ 11 | C++17 | 6.4.1 | x86-64 | 1.70.0 | 99 % (68/69) | One skipped test
+:white_check_mark: | VC2019.11 | MSVC | C++17 | 5.15.2 | x86-64 | 1.70.0 | 100 % (69/69) | 
+:white_check_mark: | VC2022.14 | MSVC | C++17 | 6.9.1 | x86-64 | 1.70.0 | 100 % (69/69) | 
+:white_check_mark: | VC2026.12 | MSVC | C++20 | 6.9.1 | x86-64 | 1.70.0 | 100 % (69/69) | 
 
 [1] As reported by *__cplusplus* macro  or equivalent.<br>
 Note: dfgQt.CsvTableView_paste has been experienced to fail on Windows if VirtualBox is simultaneously running a virtual machine; Qt logs "Unable to obtain clipboard" during the test case.

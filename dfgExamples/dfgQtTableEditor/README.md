@@ -98,7 +98,7 @@ N/A | Delimiter merging | Not supported (as of 2.7.0) | N/A (not mentioned) | N/
 
 ## Building
 
-### __Version 2.8.0__:
+### __Version 2.9.0__:
 
 <!-- Table generated from buildStatus_dfgQtTableEditor.csv excluding date column
      with csv2md (https://www.npmjs.com/package/csv2md)
@@ -108,18 +108,15 @@ Build status (all builds are x86-64 i.e. [amd64](https://en.wikipedia.org/wiki/X
 
 Status | Compiler | Standard library | C++ standard [1] | Qt | Boost | Charting? (QCustomPlot version) | Comment
 ---|---|---|---|---|---|---|---
-:white_check_mark: | Clang 10.0.0 | libc++ 10000 | C++17 | 5.12.8 | 1.71.0 | Yes (2.0.1) | Ubuntu 64-bit 20.04
-:white_check_mark: | Clang 14.0.0 | libstdc++ 11 | C++17 | 6.2.4 | 1.74.0 | Yes (2.1.1) | Ubuntu 64-bit 22.04
-:red_circle: | Clang 14.0.0 | libc++ 14000 | C++17 | 6.2.4 | 1.74.0 | Yes (2.1.1) | Ubuntu 64-bit 22.04. Causes linker errors from QMetaType, for details, see notes in dfgTestQt table.
-:white_check_mark: | clang-cl (Clang 19.1.5, MSVC2022.5) | MSVC | C++17 | 6.4.1 | 1.70.0 | Yes (2.1.1) | 
+:white_check_mark: | clang-cl (Clang 19.1.5, MSVC2022.5) | MSVC | C++17 | 6.4.1 | 1.70.0 | Yes (2.1.1) | With DFGQTE_USING_PCH=0
 :white_check_mark: | GCC 9.4.0 | libstdc++ 9 | C++17 | 5.12.8 | 1.71.0 | Yes (2.0.1) | Ubuntu 64-bit 20.04
 :white_check_mark: | GCC 11.4.0 | libstdc++ 11 | C++17 | 6.2.4 | 1.74.0 | Yes (2.1.1) | Ubuntu 64-bit 22.04
 :white_check_mark: | GCC 13.3.0 | libstdc++ 13 | C++17 | 6.4.2 | 1.83.0 | Yes (2.1.1) | Ubuntu 64-bit 24.04
+:white_check_mark: | GCC 15.2.0 | libstdc++ 15 | C++17 | 6.10.2 | 1.90.0 | No | Ubuntu 64-bit 26.04
 :white_check_mark: | MinGW 11.2.0 | libstdc++ 11 | C++17 | 6.4.1 | 1.70.0 | Yes (2.1.1) | 
 :white_check_mark: | VC2019.11 | MSVC | C++17 | 5.15.2 | 1.70.0 | Yes (2.1.1) | 
-:white_check_mark: | VC2022.14 | MSVC | C++17 | 6.4.1 | 1.70.0 | Yes (2.1.1) | 
-:white_check_mark: | VC2022.14 | MSVC | C++20 | 6.4.1 | 1.70.0 | Yes (2.1.1) | 
 :white_check_mark: | VC2022.14 | MSVC | C++20 | 6.9.1 | 1.70.0 | Yes (2.1.1) | 
+:white_check_mark: | VC2026.12 | MSVC | C++20 | 6.9.1 | 1.70.0 | Yes (2.1.1) | 
 
 [1] As reported by *__cplusplus* macro  or equivalent.
 

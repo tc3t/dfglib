@@ -1,13 +1,10 @@
 ﻿Commit,Date,Status,Compiler,Standard library,C++ standard [1],Qt,Platform,Boost,Charting? (QCustomPlot version),Comment
-69525298,2025-12-15,:white_check_mark:,Clang 10.0.0,libc++ 10000,C++17,5.12.8,x86-64,1.71.0,Yes (2.0.1),Ubuntu 64-bit 20.04
-69525298,2025-12-15,:white_check_mark:,Clang 14.0.0,libstdc++ 11,C++17,6.2.4,x86-64,1.74.0,Yes (2.1.1),Ubuntu 64-bit 22.04
-69525298,2025-12-15,:red_circle:,Clang 14.0.0,libc++ 14000,C++17,6.2.4,x86-64,1.74.0,Yes (2.1.1),"Ubuntu 64-bit 22.04. Causes linker errors from QMetaType, for details, see notes in dfgTestQt table."
-69525298,2025-12-15,:white_check_mark:,"clang-cl (Clang 19.1.5, MSVC2022.5)",MSVC,C++17,6.4.1,x86-64,1.70.0,Yes (2.1.1),
-69525298,2025-12-15,:white_check_mark:,GCC 9.4.0,libstdc++ 9,C++17,5.12.8,x86-64,1.71.0,Yes (2.0.1),Ubuntu 64-bit 20.04
-69525298,2025-12-15,:white_check_mark:,GCC 11.4.0,libstdc++ 11,C++17,6.2.4,x86-64,1.74.0,Yes (2.1.1),Ubuntu 64-bit 22.04
-69525298,2025-12-15,:white_check_mark:,GCC 13.3.0,libstdc++ 13,C++17,6.4.2,x86-64,1.83.0,Yes (2.1.1),Ubuntu 64-bit 24.04
-69525298,2025-12-15,:white_check_mark:,MinGW 11.2.0,libstdc++ 11,C++17,6.4.1,x86-64,1.70.0,Yes (2.1.1),
-69525298,2025-12-15,:white_check_mark:,VC2019.11,MSVC,C++17,5.15.2,x86-64,1.70.0,Yes (2.1.1),
-69525298,2025-12-15,:white_check_mark:,VC2022.14,MSVC,C++17,6.4.1,x86-64,1.70.0,Yes (2.1.1),
-69525298,2025-12-15,:white_check_mark:,VC2022.14,MSVC,C++20,6.4.1,x86-64,1.70.0,Yes (2.1.1),
-69525298,2025-12-15,:white_check_mark:,VC2022.14,MSVC,C++20,6.9.1,x86-64,1.70.0,Yes (2.1.1),
+831db23d,2026-12-27,:white_check_mark:,"clang-cl (Clang 19.1.5, MSVC2022.5)",MSVC,C++17,6.4.1,x86-64,1.70.0,Yes (2.1.1),With DFGQTE_USING_PCH=0
+831db23d,2026-12-27,:white_check_mark:,GCC 9.4.0,libstdc++ 9,C++17,5.12.8,x86-64,1.71.0,Yes (2.0.1),Ubuntu 64-bit 20.04
+831db23d,2026-12-27,:white_check_mark:,GCC 11.4.0,libstdc++ 11,C++17,6.2.4,x86-64,1.74.0,Yes (2.1.1),Ubuntu 64-bit 22.04
+831db23d,2026-12-27,:white_check_mark:,GCC 13.3.0,libstdc++ 13,C++17,6.4.2,x86-64,1.83.0,Yes (2.1.1),Ubuntu 64-bit 24.04
+831db23d,2026-12-27,:white_check_mark:,GCC 15.2.0,libstdc++ 15,C++17,6.10.2,x86-64,1.90.0,No,Ubuntu 64-bit 26.04
+831db23d,2026-12-27,:white_check_mark:,MinGW 11.2.0,libstdc++ 11,C++17,6.4.1,x86-64,1.70.0,Yes (2.1.1),
+831db23d,2026-12-27,:white_check_mark:,VC2019.11,MSVC,C++17,5.15.2,x86-64,1.70.0,Yes (2.1.1),
+831db23d,2026-12-27,:white_check_mark:,VC2022.14,MSVC,C++20,6.9.1,x86-64,1.70.0,Yes (2.1.1),
+831db23d,2026-12-27,:white_check_mark:,VC2026.12,MSVC,C++20,6.9.1,x86-64,1.70.0,Yes (2.1.1),
