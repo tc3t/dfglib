@@ -6,6 +6,7 @@ Note: this is *not* a mature library and is not intended or recommended for gene
 
 ## News
 
+* 2026-12-29, dfgQtTableEditor [version 2.9.0](dfgExamples/dfgQtTableEditor/README.md/#290-2026-12-29) (Performance optimizations, minor improvements)
 * 2025-12-21, dfgQtTableEditor [version 2.8.0](dfgExamples/dfgQtTableEditor/README.md/#280-2025-12-21) (Round-trippable transpose, filter column for bars-chart, cell editor improvements...)
 * 2024-12-15, dfgQtTableEditor [version 2.7.0](dfgExamples/dfgQtTableEditor/README.md/#270-2024-12-15) (Statistical box -graphs, UTF-8 as default read encoding, default graph line colour to black...)
 * 2023-12-30: Code is no longer tested with GCC 7.5 and Clang 6.0.0, and for Qt-module, 5.12 is now considered minimum. Latest tested commit available in branch: [legacy_GCC_7.5_Clang_6.0_Qt_5.9](https://github.com/tc3t/dfglib/tree/legacy_GCC_7.5_Clang_6.0_Qt_5.9)
@@ -90,8 +91,8 @@ Summary of 3rd party code in dfglib (last revised 2026-05-31).
 | [GoogleTest](https://github.com/google/googletest) (version 1.11.0) | t | [BSD-3](externals/gtest/gtest.h) | Unit test framework used in both dfgTest and dfgTestQt.
 | [LibQxt](https://bitbucket.org/libqxt/libqxt/wiki/Home) | c,t (QxtSpanSlider) | [BSD-3](dfg/qt/qxt/core/qxtglobal.h) | Qt-related utilities
 | [muparser](https://github.com/beltoforion/muparser) (version 2.4.0 (RC2), commit [609c98bf](https://github.com/beltoforion/muparser/tree/609c98bfc3d2e4d9547dcbb48403a3f3c9cdbb16), 2026-12-15) with some edits | m (math::FormulaParser) | [BSD-2](dfg/math/muparser/muParser.h) | Formula parser. Namespace of the code has been edited from _mu_ to _dfg_mu_.
-| [QCustomPlot](https://www.qcustomplot.com/) | oi (in parts of dfg/qt) | [GPLv3/commercial](https://www.qcustomplot.com/) | Used in data visualization (charts) in dfgQtTableEditor. Versions 2.0.1 and 2.1.1 are known to work as of dfgQtTableEditor version 2.7.0.
-| [Qt 5/6](https://www.qt.io/) | i (only for components in dfg/qt) | [Various](http://doc.qt.io/qt-5/licensing.html) | Unit tests (dfgTestQt) have been build with various versions 5.12 - 6.4. For details, see dfgTestQt status table.
+| [QCustomPlot](https://www.qcustomplot.com/) | oi (in parts of dfg/qt) | [GPLv3/commercial](https://www.qcustomplot.com/) | Used in data visualization (charts) in dfgQtTableEditor. Versions 2.0.1 and 2.1.1 are known to work as of dfgQtTableEditor version 2.9.0.
+| [Qt 5/6](https://www.qt.io/) | i (only for components in dfg/qt) | [Various](http://doc.qt.io/qt-5/licensing.html) | Unit tests (dfgTestQt) have been build with various versions 5.12 - 6.9. For details, see dfgTestQt status table.
 | [UTF8-CPP](https://github.com/nemtrif/utfcpp) ([version 3.2.5](https://github.com/nemtrif/utfcpp/releases/tag/v3.2.5) with [some adjustments](https://github.com/tc3t/dfglib/commit/b8e948d6430a74c0efd186f520853c0585fec11a)) | m (utf handling) | [Boost software license](dfg/utf/utf8_cpp/utf8.h) |
 
 Usage types:

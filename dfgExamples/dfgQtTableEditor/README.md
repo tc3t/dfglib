@@ -418,6 +418,29 @@ Summary of 3rd party code in dfgQtTableEditor (last revised 2023-04-26).
 
 ## Version history
 
+### 2.9.0, 2026-12-29
+* Tag: [2.9.0](https://github.com/tc3t/dfglib/releases/tag/dfgQtTableEditor_2.9.0)
+* Highlights: Performance optimizations, minor improvements
+* General
+    * [imp] Drag&Drop of Windows shortcut will now open the target file ([4bf77258](https://github.com/tc3t/dfglib/commit/4bf772587917f6357a30d82f9bf9d8c631f26a91))
+    * [imp] Optimized cell clearing in simple undo-less case ([a8a33dbb](https://github.com/tc3t/dfglib/commit/a8a33dbb3ded75fc59f73ff596877a35054abcc7))
+    * [imp] Moving in table with ctrl+arrow is now much faster is some cases ([e2e8a9dc](https://github.com/tc3t/dfglib/commit/e2e8a9dc9b3a972a26df800300f9f32868ec53bc))
+        * Optimization is applied only when don't need mapping between view and data models
+    * [imp] Added resize option to resize by file settings ([7ce967a9](https://github.com/tc3t/dfglib/commit/7ce967a90f4fefa74c989181808b926600104e6c))
+    * [fix/reg] Fixed overly-eager text elide behaviour when build with Qt >= 6.7.0 ([9c65ff65](https://github.com/tc3t/dfglib/commit/9c65ff65ee25ade36b806467cfdb8a6548e245df))
+        * Compared to behaviour with implementation used with Qt < 6.7.0, as a regression word wrapping is no longer available with Qt >= 6.7.0.
+    * [imp] Optimized changed-signals handling for simple selection shapes ([9bcd6a9e](https://github.com/tc3t/dfglib/commit/9bcd6a9e47e4230303cc20713e632761c278098b))
+        * Previously for example deleting a row from CsvTableView would cause as many signals as there were columns.
+    * [imp] Active QStyle name is now shown in About-dialog when building with Qt >= 6.1.0 ([63a9af1b](https://github.com/tc3t/dfglib/commit/63a9af1b59da4289edba9163619db2b2f1010aea))
+    * [fix] Various internal dfglib fixes and updates to external libraries.
+* Charts
+    * [imp] Format "yyyy-MM-dd hh:mm" is now recognised ([d746d691](https://github.com/tc3t/dfglib/commit/d746d691f9996665ceafbbd3c9181e6028d56493))
+    * [imp] Editing a column now invalidates only edited column, not the whole table ([279237c4](https://github.com/tc3t/dfglib/commit/279237c4dda1290d2443d13dfb3fd8291c779103))
+    * [fix] Handling datetime cells in chart data was highly inefficient since [2fafa411](https://github.com/tc3t/dfglib/commit/2fafa411da19283669fc16fe47b6fff677bacc19) if build with Qt >= 6.9.0 ([5db547df](https://github.com/tc3t/dfglib/commit/5db547dfcd2e74de893b5b5bf7bc1aa6e1ee6c8f)) 
+    * [fix] In some cases chart using table-source wouldn't update after file open ([81483068](https://github.com/tc3t/dfglib/commit/81483068ee944aea66a236bf8b51b2188f3e18fb))
+    * [fix/reg] If table was changed while source was disabled, after re-enabling chart would keep using old caches ([d9febb5d](https://github.com/tc3t/dfglib/commit/d9febb5d2b6da174bc303466c5acf41f16c17722))
+        * reg-tag is included because sending the signal unconditionally when enabling may now cause redundant cache invalidation if nothing had changed.
+
 ### 2.8.0, 2025-12-21
 * Tag: [2.8.0](https://github.com/tc3t/dfglib/releases/tag/dfgQtTableEditor_2.8.0)
 * Highlights: Round-trippable transpose, filter column for bars-chart, cell editor improvements
@@ -442,7 +465,6 @@ Summary of 3rd party code in dfgQtTableEditor (last revised 2023-04-26).
     * [fix] Cancel-button for multiline cell edit didn't restore text in cell editor ([8501efa3](https://github.com/tc3t/dfglib/commit/8501efa3a1ff1aa2b859dc107bfb16d0db4807f7))
     * [fix] Fixes to visual issues in Qt >= 6.7 ([62cc325a](https://github.com/tc3t/dfglib/commit/62cc325aaca9bfb66ee7c43f2dbec93b73b82180))
     * [fix] Various fixes for windows11 -style ([d5fc3ee6](https://github.com/tc3t/dfglib/commit/d5fc3ee6e3224d1163ae6c348add07bc5124fe57))
-
 * Charts
     * [new] For bars-type, can now have hidden extra columns that can be used e.g. for filtering ([9288d4fe](https://github.com/tc3t/dfglib/commit/9288d4fe80281288fcf0b164fd12da5b31784665))
         * In practice only one extra column is currently supported
